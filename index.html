@@ -1,0 +1,2921 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DzTypingK</title>
+    <style>
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #111118;
+            --bg-tertiary: #1a1a24;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --glass-hover: rgba(255, 255, 255, 0.08);
+            --text-primary: #f0f0f5;
+            --text-secondary: #8888aa;
+            --text-tertiary: #555570;
+            --accent: #6c63ff;
+            --accent-2: #a78bfa;
+            --accent-3: #38bdf8;
+            --accent-glow: rgba(108, 99, 255, 0.3);
+            --success: #34d399;
+            --error: #f87171;
+            --warning: #fbbf24;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.3);
+            --radius: 20px;
+            --radius-sm: 12px;
+            --radius-xs: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --dock-bg: rgba(10, 10, 20, 0.85);
+            --font: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+            --font-mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+            --gradient-1: linear-gradient(135deg, #6c63ff, #a78bfa, #38bdf8);
+            --gradient-2: linear-gradient(135deg, #f472b6, #6c63ff, #38bdf8);
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #f5f5fa;
+            --bg-secondary: #eeeef5;
+            --bg-tertiary: #e5e5f0;
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.8);
+            --glass-hover: rgba(255, 255, 255, 0.8);
+            --text-primary: #1a1a2e;
+            --text-secondary: #555570;
+            --text-tertiary: #9999bb;
+            --accent-glow: rgba(108, 99, 255, 0.15);
+            --card-bg: rgba(255, 255, 255, 0.7);
+            --card-border: rgba(200, 200, 220, 0.5);
+            --shadow: 0 8px 32px rgba(100, 100, 150, 0.15);
+            --shadow-sm: 0 4px 16px rgba(100, 100, 150, 0.1);
+            --dock-bg: rgba(240, 240, 250, 0.9);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background 0.4s, color 0.4s;
+            position: relative;
+        }
+
+        /* Animated Background */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* App Container */
+        #app {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: opacity 0.6s, transform 0.6s;
+        }
+
+        #loading-screen.hidden {
+            opacity: 0;
+            transform: scale(1.05);
+            pointer-events: none;
+        }
+
+        .loading-logo {
+            width: 90px;
+            height: 90px;
+            background: var(--gradient-1);
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 60px var(--accent-glow), var(--shadow);
+            animation: logoFloat 2s ease-in-out infinite;
+            margin-bottom: 28px;
+        }
+
+        @keyframes logoFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1)
+            }
+
+            50% {
+                transform: translateY(-8px) scale(1.02)
+            }
+        }
+
+        .loading-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .loading-sub {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-bottom: 40px;
+        }
+
+        .loading-bar-wrap {
+            width: 200px;
+            height: 3px;
+            background: var(--glass-border);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .loading-bar {
+            height: 100%;
+            width: 0;
+            background: var(--gradient-1);
+            border-radius: 10px;
+            animation: loadProgress 2.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes loadProgress {
+            to {
+                width: 100%;
+            }
+        }
+
+        /* Main Content Area */
+        #main-content {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-bottom: 100px;
+            scroll-behavior: smooth;
+        }
+
+        #main-content::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #main-content::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        #main-content::-webkit-scrollbar-thumb {
+            background: var(--glass-border);
+            border-radius: 4px;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            min-height: calc(100vh - 100px);
+            padding: 24px 20px;
+            animation: sectionIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes sectionIn {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            padding: 24px;
+        }
+
+        .glass-card:hover {
+            background: var(--glass-hover);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: var(--radius-sm);
+            font-family: var(--font);
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            outline: none;
+            transition: var(--transition);
+            letter-spacing: 0.2px;
+            text-decoration: none;
+            user-select: none;
+        }
+
+        .btn-primary {
+            background: var(--gradient-1);
+            color: #fff;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px var(--accent-glow);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-ghost {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            backdrop-filter: blur(10px);
+        }
+
+        .btn-ghost:hover {
+            background: var(--glass-hover);
+        }
+
+        .btn-danger {
+            background: rgba(248, 113, 113, 0.15);
+            border: 1px solid rgba(248, 113, 113, 0.3);
+            color: var(--error);
+        }
+
+        .btn-danger:hover {
+            background: rgba(248, 113, 113, 0.25);
+        }
+
+        .btn-sm {
+            padding: 10px 20px;
+            font-size: 0.875rem;
+            border-radius: 10px;
+        }
+
+        .btn-full {
+            width: 100%;
+        }
+
+        /* ===== HOME SECTION ===== */
+        .home-hero {
+            text-align: center;
+            padding: 40px 0 32px;
+        }
+
+        .hero-icon-wrap {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 120px;
+            height: 120px;
+            background: var(--gradient-1);
+            border-radius: 30px;
+            box-shadow: 0 0 80px var(--accent-glow), var(--shadow);
+            margin-bottom: 28px;
+            animation: heroFloat 3s ease-in-out infinite;
+            cursor: default;
+            transition: transform 0.3s;
+            perspective: 400px;
+        }
+
+        .hero-icon-wrap:hover {
+            animation: none;
+            transform: rotateY(15deg) rotateX(10deg) scale(1.05);
+            box-shadow: 0 0 100px var(--accent-glow);
+        }
+
+        @keyframes heroFloat {
+
+            0%,
+            100% {
+                transform: translateY(0)
+            }
+
+            50% {
+                transform: translateY(-12px)
+            }
+        }
+
+        .hero-title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -1px;
+            line-height: 1.1;
+            margin-bottom: 12px;
+        }
+
+        .hero-typing-wrap {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 32px;
+        }
+
+        .hero-typing {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.2em;
+            background: var(--accent);
+            margin-left: 2px;
+            animation: blink 1s step-end infinite;
+            vertical-align: text-bottom;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0
+            }
+        }
+
+        .home-stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .stat-mini {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 16px 12px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-mini-val {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-mini-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .home-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* ===== MODE SELECTION ===== */
+        .section-title {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .section-sub {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        .mode-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .mode-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 22px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            backdrop-filter: blur(12px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mode-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--gradient-1);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .mode-card:hover::before {
+            opacity: 0.06;
+        }
+
+        .mode-card.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px var(--accent), 0 8px 32px var(--accent-glow);
+        }
+
+        .mode-card.selected::before {
+            opacity: 0.08;
+        }
+
+        .mode-icon {
+            width: 52px;
+            height: 52px;
+            background: var(--gradient-1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 16px var(--accent-glow);
+        }
+
+        .mode-info {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mode-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .mode-desc {
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .mode-check {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            position: relative;
+            z-index: 1;
+        }
+
+        .mode-card.selected .mode-check {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .options-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            backdrop-filter: blur(10px);
+        }
+
+        .option-label {
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .option-sub {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* Custom Text Input */
+        .custom-text-area {
+            width: 100%;
+            min-height: 120px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            font-family: var(--font);
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            resize: vertical;
+            outline: none;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+            margin-bottom: 16px;
+        }
+
+        .custom-text-area:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+
+        /* Segmented Control */
+        .seg-control {
+            display: flex;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-xs);
+            padding: 4px;
+            gap: 4px;
+        }
+
+        .seg-btn {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: var(--font);
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+        }
+
+        .seg-btn.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 2px 8px var(--accent-glow);
+        }
+
+        /* Toggle */
+        .toggle {
+            width: 48px;
+            height: 28px;
+            background: var(--glass-border);
+            border-radius: 14px;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.3s;
+            flex-shrink: 0;
+        }
+
+        .toggle.on {
+            background: var(--accent);
+        }
+
+        .toggle::after {
+            content: '';
+            position: absolute;
+            width: 22px;
+            height: 22px;
+            background: #fff;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .toggle.on::after {
+            transform: translateX(20px);
+        }
+
+        /* ===== TYPING TEST ===== */
+        .test-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .test-timer {
+            font-size: 3rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+        }
+
+        .test-stats {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .test-stat-item {
+            text-align: center;
+        }
+
+        .test-stat-val {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .test-stat-label {
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .test-progress-bar {
+            height: 4px;
+            background: var(--glass-border);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .test-progress-fill {
+            height: 100%;
+            background: var(--gradient-1);
+            border-radius: 4px;
+            transition: width 0.2s ease;
+        }
+
+        .typing-display {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 24px;
+            font-family: var(--font-mono);
+            font-size: 1.1rem;
+            line-height: 1.9;
+            word-spacing: 4px;
+            letter-spacing: 0.3px;
+            min-height: 140px;
+            backdrop-filter: blur(12px);
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .char {
+            display: inline;
+            position: relative;
+        }
+
+        .char.correct {
+            color: var(--success);
+        }
+
+        .char.wrong {
+            color: var(--error);
+            background: rgba(248, 113, 113, 0.12);
+            border-radius: 2px;
+        }
+
+        .char.current {
+            background: var(--accent);
+            color: #fff;
+            border-radius: 3px;
+            box-shadow: 0 0 8px var(--accent-glow);
+            animation: currentPulse 1s ease infinite;
+        }
+
+        @keyframes currentPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 8px var(--accent-glow)
+            }
+
+            50% {
+                box-shadow: 0 0 16px var(--accent-glow)
+            }
+        }
+
+        .char.pending {
+            color: var(--text-tertiary);
+        }
+
+        .typing-input-wrap {
+            position: relative;
+        }
+
+        .typing-input {
+            width: 100%;
+            background: var(--card-bg);
+            border: 1.5px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 14px 20px;
+            font-family: var(--font-mono);
+            font-size: 1rem;
+            color: var(--text-primary);
+            outline: none;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .typing-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .typing-input.error-shake {
+            animation: shake 0.3s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+            border-color: var(--error) !important;
+        }
+
+        @keyframes shake {
+
+            0%,
+            100% {
+                transform: translateX(0)
+            }
+
+            20% {
+                transform: translateX(-6px)
+            }
+
+            40% {
+                transform: translateX(6px)
+            }
+
+            60% {
+                transform: translateX(-4px)
+            }
+
+            80% {
+                transform: translateX(4px)
+            }
+        }
+
+        .test-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        /* ===== RESULTS ===== */
+        .result-hero {
+            text-align: center;
+            padding: 32px 0 24px;
+        }
+
+        .result-wpm {
+            font-size: 5rem;
+            font-weight: 900;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            animation: resultPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes resultPop {
+            from {
+                transform: scale(0.5);
+                opacity: 0
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1
+            }
+        }
+
+        .result-wpm-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 6px;
+            margin-bottom: 8px;
+        }
+
+        .result-rank-badge {
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 28px;
+            animation: badgeSlide 0.5s 0.3s both;
+        }
+
+        @keyframes badgeSlide {
+            from {
+                transform: translateY(10px);
+                opacity: 0
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1
+            }
+        }
+
+        .rank-novice {
+            background: rgba(107, 114, 128, 0.2);
+            border: 1px solid rgba(107, 114, 128, 0.4);
+            color: #9ca3af;
+        }
+
+        .rank-beginner {
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #60a5fa;
+        }
+
+        .rank-intermediate {
+            background: rgba(52, 211, 153, 0.15);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: var(--success);
+        }
+
+        .rank-advanced {
+            background: rgba(251, 191, 36, 0.15);
+            border: 1px solid rgba(251, 191, 36, 0.3);
+            color: var(--warning);
+        }
+
+        .rank-expert {
+            background: rgba(167, 139, 250, 0.15);
+            border: 1px solid rgba(167, 139, 250, 0.3);
+            color: var(--accent-2);
+        }
+
+        .rank-master {
+            background: rgba(108, 99, 255, 0.2);
+            border: 1px solid rgba(108, 99, 255, 0.4);
+            color: var(--accent);
+        }
+
+        .rank-legend {
+            background: var(--gradient-1);
+            border: none;
+            color: #fff;
+            box-shadow: 0 4px 20px var(--accent-glow);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .result-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 18px 16px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            animation: resultItemIn 0.4s ease both;
+        }
+
+        .result-item:nth-child(1) {
+            animation-delay: 0.1s
+        }
+
+        .result-item:nth-child(2) {
+            animation-delay: 0.15s
+        }
+
+        .result-item:nth-child(3) {
+            animation-delay: 0.2s
+        }
+
+        .result-item:nth-child(4) {
+            animation-delay: 0.25s
+        }
+
+        @keyframes resultItemIn {
+            from {
+                transform: translateY(16px);
+                opacity: 0
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1
+            }
+        }
+
+        .result-item-val {
+            font-size: 1.8rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+
+        .result-item-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .val-green {
+            color: var(--success);
+        }
+
+        .val-red {
+            color: var(--error);
+        }
+
+        .val-yellow {
+            color: var(--warning);
+        }
+
+        .val-blue {
+            color: var(--accent-3);
+        }
+
+        .result-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        /* ===== RECORDS ===== */
+        .records-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .record-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            padding: 20px;
+            backdrop-filter: blur(12px);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .record-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .record-card.rank-1 {
+            border-color: rgba(251, 191, 36, 0.5);
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(108, 99, 255, 0.05));
+        }
+
+        .record-card.rank-1::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.05), transparent);
+        }
+
+        .record-rank {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .rank-crown {
+            color: var(--warning);
+        }
+
+        .record-wpm {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: var(--gradient-1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 2px;
+        }
+
+        .record-wpm-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+
+        .record-details {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+        }
+
+        .record-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .record-detail-item strong {
+            color: var(--text-primary);
+        }
+
+        .no-records {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .no-records-icon {
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        /* ===== SETTINGS ===== */
+        .settings-group {
+            margin-bottom: 28px;
+        }
+
+        .settings-group-title {
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            padding-left: 4px;
+        }
+
+        .settings-group-items {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+        }
+
+        .settings-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--card-border);
+            transition: var(--transition);
+        }
+
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+
+        .settings-item:hover {
+            background: var(--glass-hover);
+        }
+
+        .settings-item-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .settings-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--glass-bg);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--glass-border);
+            flex-shrink: 0;
+        }
+
+        .settings-item-info {}
+
+        .settings-item-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .settings-item-sub {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        /* ===== ABOUT ===== */
+        .about-hero {
+            text-align: center;
+            padding: 32px 0 28px;
+        }
+
+        .about-logo {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-1);
+            border-radius: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 50px var(--accent-glow);
+            margin-bottom: 20px;
+        }
+
+        .about-name {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .about-version {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .about-creator {
+            display: inline-block;
+            padding: 4px 14px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            font-size: 0.82rem;
+            color: var(--accent-2);
+            margin-bottom: 28px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .feature-item {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--glass-bg);
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+        }
+
+        .feature-name {
+            font-size: 0.82rem;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .feature-desc {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .about-code-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 18px 20px;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        .code-key {
+            color: var(--accent-2);
+        }
+
+        .code-val {
+            color: var(--success);
+        }
+
+        .code-str {
+            color: var(--warning);
+        }
+
+        .code-punct {
+            color: var(--text-tertiary);
+        }
+
+        /* ===== DOCK ===== */
+        #dock {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 0 20px 20px;
+            z-index: 100;
+        }
+
+        .dock-inner {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            background: var(--dock-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 26px;
+            padding: 10px 8px;
+            backdrop-filter: blur(30px) saturate(1.5);
+            -webkit-backdrop-filter: blur(30px) saturate(1.5);
+            box-shadow: var(--shadow), 0 0 0 0.5px var(--glass-border) inset;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .dock-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            flex: 1;
+            padding: 8px 4px;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            background: transparent;
+            outline: none;
+            color: var(--text-secondary);
+            font-family: var(--font);
+            font-size: 0.68rem;
+            font-weight: 500;
+        }
+
+        .dock-item:hover {
+            background: var(--glass-hover);
+            color: var(--text-primary);
+        }
+
+        .dock-item.active {
+            color: var(--accent);
+        }
+
+        .dock-item.active .dock-icon-wrap {
+            background: var(--accent-glow);
+        }
+
+        .dock-icon-wrap {
+            width: 34px;
+            height: 34px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .dock-item:active {
+            transform: scale(0.9);
+        }
+
+        /* Responsive */
+        @media (max-width: 380px) {
+            .hero-title {
+                font-size: 2.2rem;
+            }
+
+            .result-wpm {
+                font-size: 4rem;
+            }
+
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .home-stats-row {
+                grid-template-columns: 1fr;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Persian RTL */
+        [dir="rtl"] .typing-display,
+        [dir="rtl"] .typing-input {
+            direction: rtl;
+            text-align: right;
+        }
+
+        [dir="rtl"] .test-header {
+            direction: rtl;
+        }
+
+        [dir="rtl"] .record-details {
+            direction: rtl;
+        }
+
+        /* Utility */
+        .flex-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .flex-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mt-8 {
+            margin-top: 8px;
+        }
+
+        .mt-16 {
+            margin-top: 16px;
+        }
+
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+
+        .mb-16 {
+            margin-bottom: 16px;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 10px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: var(--accent-glow);
+            color: var(--accent-2);
+            border: 1px solid rgba(108, 99, 255, 0.3);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Difficulty Selector */
+        .diff-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .diff-btn {
+            padding: 12px 10px;
+            border-radius: var(--radius-xs);
+            border: 1.5px solid var(--card-border);
+            background: var(--card-bg);
+            color: var(--text-secondary);
+            font-family: var(--font);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .diff-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: var(--accent-glow);
+        }
+
+        .diff-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        /* Sound wave indicator */
+        .sound-wave {
+            display: flex;
+            align-items: flex-end;
+            gap: 2px;
+            height: 18px;
+        }
+
+        .sw-bar {
+            width: 3px;
+            background: var(--accent);
+            border-radius: 2px;
+            animation: swAnim 0.8s ease infinite;
+        }
+
+        .sw-bar:nth-child(1) {
+            height: 6px;
+            animation-delay: 0s
+        }
+
+        .sw-bar:nth-child(2) {
+            height: 10px;
+            animation-delay: 0.1s
+        }
+
+        .sw-bar:nth-child(3) {
+            height: 16px;
+            animation-delay: 0.2s
+        }
+
+        .sw-bar:nth-child(4) {
+            height: 10px;
+            animation-delay: 0.3s
+        }
+
+        .sw-bar:nth-child(5) {
+            height: 6px;
+            animation-delay: 0.4s
+        }
+
+        @keyframes swAnim {
+
+            0%,
+            100% {
+                transform: scaleY(0.5)
+            }
+
+            50% {
+                transform: scaleY(1)
+            }
+        }
+
+        .sound-wave.off .sw-bar {
+            animation: none;
+            background: var(--text-tertiary);
+            height: 4px
+        }
+
+        /* Notification toast */
+        #toast {
+            position: fixed;
+            top: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-80px);
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-sm);
+            padding: 12px 22px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            backdrop-filter: blur(20px);
+            z-index: 9999;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s;
+            white-space: nowrap;
+            pointer-events: none;
+            box-shadow: var(--shadow);
+        }
+
+        #toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Background Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Toast -->
+    <div id="toast"></div>
+
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+        <div class="loading-logo">
+            <svg width="50" height="50" viewBox="0 0 50 50" fill="none">
+                <rect x="4" y="18" width="8" height="24" rx="3" fill="rgba(255,255,255,0.9)" />
+                <rect x="16" y="10" width="8" height="32" rx="3" fill="rgba(255,255,255,0.9)" />
+                <rect x="28" y="6" width="8" height="36" rx="3" fill="white" />
+                <rect x="40" y="14" width="8" height="28" rx="3" fill="rgba(255,255,255,0.9)" />
+            </svg>
+        </div>
+        <div class="loading-title">DzTypingK</div>
+        <div class="loading-sub">Premium Typing Speed Test</div>
+        <div class="loading-bar-wrap">
+            <div class="loading-bar"></div>
+        </div>
+    </div>
+
+    <!-- App -->
+    <div id="app" style="display:none;">
+        <div id="main-content">
+
+            <!-- HOME -->
+            <div class="section active" id="sec-home">
+                <div class="home-hero">
+                    <div class="hero-icon-wrap" id="hero-icon">
+                        <svg width="60" height="60" viewBox="0 0 60 60" fill="none">
+                            <rect x="4" y="22" width="9" height="28" rx="3.5" fill="rgba(255,255,255,0.9)" />
+                            <rect x="18" y="12" width="9" height="38" rx="3.5" fill="rgba(255,255,255,0.9)" />
+                            <rect x="32" y="6" width="9" height="44" rx="3.5" fill="white" />
+                            <rect x="46" y="16" width="9" height="34" rx="3.5" fill="rgba(255,255,255,0.9)" />
+                        </svg>
+                    </div>
+                    <div class="hero-title">DzTypingK</div>
+                    <div class="hero-typing-wrap">
+                        <span class="hero-typing" id="hero-typing-text"></span><span class="typing-cursor"></span>
+                    </div>
+                </div>
+
+                <div class="home-stats-row" id="home-stats">
+                    <div class="stat-mini">
+                        <div class="stat-mini-val" id="home-best-wpm">--</div>
+                        <div class="stat-mini-label">Best WPM</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-val" id="home-best-acc">--</div>
+                        <div class="stat-mini-label">Best Accuracy</div>
+                    </div>
+                    <div class="stat-mini">
+                        <div class="stat-mini-val" id="home-tests">0</div>
+                        <div class="stat-mini-label">Tests Done</div>
+                    </div>
+                </div>
+
+                <div class="home-actions">
+                    <button class="btn btn-primary btn-full" onclick="navigate('modes')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round">
+                            <polygon points="5 3 19 12 5 21 5 3" />
+                        </svg>
+                        Start Typing Test
+                    </button>
+                    <button class="btn btn-ghost btn-full" onclick="navigate('records')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                        </svg>
+                        View Records
+                    </button>
+                </div>
+            </div>
+
+            <!-- MODES -->
+            <div class="section" id="sec-modes">
+                <div class="section-title">Test Mode</div>
+                <div class="section-sub">Choose your challenge and customize your experience.</div>
+
+                <div class="mode-cards">
+                    <div class="mode-card selected" id="mode-random" onclick="selectMode('random')">
+                        <div class="mode-icon">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+                                stroke-linecap="round">
+                                <polyline points="16 3 21 3 21 8" />
+                                <line x1="4" y1="20" x2="21" y2="3" />
+                                <polyline points="21 16 21 21 16 21" />
+                                <line x1="15" y1="15" x2="21" y2="21" />
+                            </svg>
+                        </div>
+                        <div class="mode-info">
+                            <div class="mode-name">Random Text</div>
+                            <div class="mode-desc">Auto-generated challenging passages</div>
+                        </div>
+                        <div class="mode-check">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="white"
+                                stroke-width="2.5" stroke-linecap="round">
+                                <polyline points="2 6 5 9 10 3" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="mode-card" id="mode-custom" onclick="selectMode('custom')">
+                        <div class="mode-icon" style="background:linear-gradient(135deg,#f472b6,#a78bfa)">
+                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"
+                                stroke-linecap="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                            </svg>
+                        </div>
+                        <div class="mode-info">
+                            <div class="mode-name">Custom Text</div>
+                            <div class="mode-desc">Type your own text or paste content</div>
+                        </div>
+                        <div class="mode-check">
+                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="white"
+                                stroke-width="2.5" stroke-linecap="round">
+                                <polyline points="2 6 5 9 10 3" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="custom-text-panel" class="hidden">
+                    <textarea class="custom-text-area" id="custom-text-input"
+                        placeholder="Paste or type your text here... (minimum 20 characters)" rows="4"></textarea>
+                </div>
+
+                <div class="options-row">
+                    <div class="option-item">
+                        <div>
+                            <div class="option-label">Duration</div>
+                            <div class="option-sub">Test time limit</div>
+                        </div>
+                        <div class="seg-control" style="width:220px">
+                            <button class="seg-btn" onclick="setDuration(30,this)">30s</button>
+                            <button class="seg-btn active" onclick="setDuration(60,this)">60s</button>
+                            <button class="seg-btn" onclick="setDuration(90,this)">90s</button>
+                            <button class="seg-btn" onclick="setDuration(120,this)">2m</button>
+                        </div>
+                    </div>
+
+                    <div class="option-item">
+                        <div>
+                            <div class="option-label">Punctuation</div>
+                            <div class="option-sub">Include commas, periods, etc.</div>
+                        </div>
+                        <div class="toggle" id="toggle-punct" onclick="togglePunct()"></div>
+                    </div>
+
+                    <div class="option-item">
+                        <div>
+                            <div class="option-label">Numbers</div>
+                            <div class="option-sub">Include numeric digits</div>
+                        </div>
+                        <div class="toggle" id="toggle-numbers" onclick="toggleNumbers()"></div>
+                    </div>
+
+                    <div class="option-item">
+                        <div>
+                            <div class="option-label">Difficulty</div>
+                            <div class="option-sub">Word complexity level</div>
+                        </div>
+                        <div class="seg-control" style="width:220px">
+                            <button class="seg-btn active" onclick="setDifficulty('easy',this)">Easy</button>
+                            <button class="seg-btn" onclick="setDifficulty('medium',this)">Med</button>
+                            <button class="seg-btn" onclick="setDifficulty('hard',this)">Hard</button>
+                            <button class="seg-btn" onclick="setDifficulty('expert',this)">Pro</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary btn-full" onclick="startTest()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round">
+                        <polygon points="5 3 19 12 5 21 5 3" />
+                    </svg>
+                    Begin Test
+                </button>
+            </div>
+
+            <!-- TEST -->
+            <div class="section" id="sec-test">
+                <div class="test-header">
+                    <div class="test-timer" id="test-timer">60</div>
+                    <div class="test-stats">
+                        <div class="test-stat-item">
+                            <div class="test-stat-val" id="test-wpm">0</div>
+                            <div class="test-stat-label">WPM</div>
+                        </div>
+                        <div class="test-stat-item">
+                            <div class="test-stat-val" id="test-acc">100%</div>
+                            <div class="test-stat-label">ACC</div>
+                        </div>
+                        <div class="test-stat-item">
+                            <div class="test-stat-val val-red" id="test-errors">0</div>
+                            <div class="test-stat-label">ERR</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="test-progress-bar">
+                    <div class="test-progress-fill" id="test-progress" style="width:0%"></div>
+                </div>
+
+                <div class="typing-display" id="typing-display"
+                    onclick="document.getElementById('typing-input').focus()"></div>
+
+                <div class="typing-input-wrap">
+                    <input type="text" class="typing-input" id="typing-input" placeholder="Start typing to begin..."
+                        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                        oninput="handleTypingInput(event)" onkeydown="handleTypingKeydown(event)">
+                </div>
+
+                <div class="test-controls">
+                    <button class="btn btn-ghost btn-sm" onclick="restartTest()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round">
+                            <polyline points="1 4 1 10 7 10" />
+                            <path d="M3.51 15a9 9 0 1 0 .49-4.5" />
+                        </svg>
+                        Restart
+                    </button>
+                    <button class="btn btn-ghost btn-sm" onclick="navigate('modes')">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                        Exit
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESULTS -->
+            <div class="section" id="sec-results">
+                <div class="result-hero">
+                    <div class="result-wpm" id="res-wpm">0</div>
+                    <div class="result-wpm-label">Words Per Minute</div>
+                    <div class="result-rank-badge" id="res-rank-badge">Novice</div>
+                </div>
+
+                <div class="result-grid">
+                    <div class="result-item">
+                        <div class="result-item-val val-green" id="res-acc">0%</div>
+                        <div class="result-item-label">Accuracy</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-item-val val-red" id="res-errors">0</div>
+                        <div class="result-item-label">Errors</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-item-val val-blue" id="res-chars">0</div>
+                        <div class="result-item-label">Correct Chars</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-item-val val-yellow" id="res-time">0s</div>
+                        <div class="result-item-label">Time Taken</div>
+                    </div>
+                </div>
+
+                <div class="glass-card mb-16" id="res-record-msg" style="text-align:center;display:none;">
+                    <div style="color:var(--warning);font-weight:700;margin-bottom:4px;">New Record!</div>
+                    <div style="font-size:0.85rem;color:var(--text-secondary)">This result has been saved to your
+                        records.</div>
+                </div>
+
+                <div class="result-actions">
+                    <button class="btn btn-primary btn-full" onclick="startTest()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5" stroke-linecap="round">
+                            <polygon points="5 3 19 12 5 21 5 3" />
+                        </svg>
+                        Test Again
+                    </button>
+                    <button class="btn btn-ghost btn-full" onclick="navigate('records')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                        </svg>
+                        View Records
+                    </button>
+                    <button class="btn btn-ghost btn-full" onclick="navigate('modes')">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M17.66 6.34a8 8 0 0 1 0 11.32" />
+                        </svg>
+                        Change Mode
+                    </button>
+                </div>
+            </div>
+
+            <!-- RECORDS -->
+            <div class="section" id="sec-records">
+                <div class="section-title">Top Records</div>
+                <div class="section-sub">Your personal best performances. Top 3 saved.</div>
+                <div class="records-list" id="records-list"></div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div class="section" id="sec-settings">
+                <div class="section-title">Settings</div>
+                <div class="section-sub">Customize your experience.</div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title">Appearance</div>
+                    <div class="settings-group-items">
+                        <div class="settings-item">
+                            <div class="settings-item-left">
+                                <div class="settings-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)"
+                                        stroke-width="2" stroke-linecap="round">
+                                        <circle cx="12" cy="12" r="5" />
+                                        <line x1="12" y1="1" x2="12" y2="3" />
+                                        <line x1="12" y1="21" x2="12" y2="23" />
+                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                                        <line x1="1" y1="12" x2="3" y2="12" />
+                                        <line x1="21" y1="12" x2="23" y2="12" />
+                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Theme</div>
+                                    <div class="settings-item-sub" id="theme-sub">Dark</div>
+                                </div>
+                            </div>
+                            <div class="seg-control" style="width:180px">
+                                <button class="seg-btn" onclick="setTheme('light',this)">Light</button>
+                                <button class="seg-btn active" onclick="setTheme('dark',this)">Dark</button>
+                                <button class="seg-btn" onclick="setTheme('system',this)">Auto</button>
+                            </div>
+                        </div>
+
+                        <div class="settings-item">
+                            <div class="settings-item-left">
+                                <div class="settings-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)"
+                                        stroke-width="2" stroke-linecap="round">
+                                        <polygon
+                                            points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Background Animation</div>
+                                    <div class="settings-item-sub">Animated gradient blobs</div>
+                                </div>
+                            </div>
+                            <div class="seg-control" style="width:180px">
+                                <button class="seg-btn active" id="bg-off-btn"
+                                    onclick="setBgAnim('off',this)">Off</button>
+                                <button class="seg-btn" id="bg-low-btn" onclick="setBgAnim('low',this)">Low</button>
+                                <button class="seg-btn" id="bg-high-btn" onclick="setBgAnim('high',this)">High</button>
+                            </div>
+                        </div>
+
+                        <div class="settings-item">
+                            <div class="settings-item-left">
+                                <div class="settings-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)"
+                                        stroke-width="2" stroke-linecap="round">
+                                        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Reduced Motion</div>
+                                    <div class="settings-item-sub">Minimize animations</div>
+                                </div>
+                            </div>
+                            <div class="toggle" id="toggle-motion" onclick="toggleMotion()"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title">Language & Localization</div>
+                    <div class="settings-group-items">
+                        <div class="settings-item">
+                            <div class="settings-item-left">
+                                <div class="settings-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)"
+                                        stroke-width="2" stroke-linecap="round">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="2" y1="12" x2="22" y2="12" />
+                                        <path
+                                            d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Language</div>
+                                    <div class="settings-item-sub" id="lang-sub">English</div>
+                                </div>
+                            </div>
+                            <div class="seg-control" style="width:160px">
+                                <button class="seg-btn active" onclick="setLanguage('en',this)">English</button>
+                                <button class="seg-btn" onclick="setLanguage('fa',this)">فارسی</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title">Audio</div>
+                    <div class="settings-group-items">
+                        <div class="settings-item">
+                            <div class="settings-item-left">
+                                <div class="settings-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)"
+                                        stroke-width="2" stroke-linecap="round">
+                                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Sound Effects</div>
+                                    <div class="settings-item-sub">Keypress and error sounds</div>
+                                </div>
+                            </div>
+                            <div class="toggle" id="toggle-sound" onclick="toggleSound()"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title">Test Defaults</div>
+                    <div class="settings-group-items">
+                        <div class="settings-item">
+                            <div class="settings-item-left">
+                                <div class="settings-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)"
+                                        stroke-width="2" stroke-linecap="round">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <polyline points="12 6 12 12 16 14" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Default Duration</div>
+                                    <div class="settings-item-sub" id="default-dur-sub">60 seconds</div>
+                                </div>
+                            </div>
+                            <div class="seg-control" style="width:200px">
+                                <button class="seg-btn" onclick="setDefaultDur(30,this)">30s</button>
+                                <button class="seg-btn active" onclick="setDefaultDur(60,this)">60s</button>
+                                <button class="seg-btn" onclick="setDefaultDur(90,this)">90s</button>
+                                <button class="seg-btn" onclick="setDefaultDur(120,this)">2m</button>
+                            </div>
+                        </div>
+
+                        <div class="settings-item">
+                            <div class="settings-item-left">
+                                <div class="settings-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent)"
+                                        stroke-width="2" stroke-linecap="round">
+                                        <line x1="4" y1="9" x2="20" y2="9" />
+                                        <line x1="4" y1="15" x2="20" y2="15" />
+                                        <line x1="10" y1="3" x2="8" y2="21" />
+                                        <line x1="16" y1="3" x2="14" y2="21" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Punctuation by Default</div>
+                                    <div class="settings-item-sub">Auto-enable punctuation</div>
+                                </div>
+                            </div>
+                            <div class="toggle" id="toggle-default-punct" onclick="toggleDefaultPunct()"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-group">
+                    <div class="settings-group-title">Data</div>
+                    <div class="settings-group-items">
+                        <div class="settings-item">
+                            <div class="settings-item-left">
+                                <div class="settings-icon">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--error)"
+                                        stroke-width="2" stroke-linecap="round">
+                                        <polyline points="3 6 5 6 21 6" />
+                                        <path
+                                            d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                                    </svg>
+                                </div>
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label" style="color:var(--error)">Reset All Data</div>
+                                    <div class="settings-item-sub">Clear records and settings</div>
+                                </div>
+                            </div>
+                            <button class="btn btn-danger btn-sm" onclick="resetAllData()">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABOUT -->
+            <div class="section" id="sec-about">
+                <div class="about-hero">
+                    <div class="about-logo">
+                        <svg width="44" height="44" viewBox="0 0 60 60" fill="none">
+                            <rect x="4" y="22" width="9" height="28" rx="3.5" fill="rgba(255,255,255,0.9)" />
+                            <rect x="18" y="12" width="9" height="38" rx="3.5" fill="rgba(255,255,255,0.9)" />
+                            <rect x="32" y="6" width="9" height="44" rx="3.5" fill="white" />
+                            <rect x="46" y="16" width="9" height="34" rx="3.5" fill="rgba(255,255,255,0.9)" />
+                        </svg>
+                    </div>
+                    <div class="about-name">DzTypingK</div>
+                    <div class="about-version">Version 1.0.0</div>
+                    <div class="about-creator">Created by Da1u03h</div>
+                </div>
+
+                <div class="features-grid mb-16">
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)"
+                                stroke-width="2" stroke-linecap="round">
+                                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+                            </svg>
+                        </div>
+                        <div class="feature-name">Real-time WPM</div>
+                        <div class="feature-desc">Live words-per-minute tracking as you type</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--success)"
+                                stroke-width="2" stroke-linecap="round">
+                                <polyline points="9 11 12 14 22 4" />
+                                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                            </svg>
+                        </div>
+                        <div class="feature-name">Accuracy Tracking</div>
+                        <div class="feature-desc">Precise character-level accuracy measurement</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--warning)"
+                                stroke-width="2" stroke-linecap="round">
+                                <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                            </svg>
+                        </div>
+                        <div class="feature-name">Top 3 Records</div>
+                        <div class="feature-desc">Persistent local leaderboard storage</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-3)"
+                                stroke-width="2" stroke-linecap="round">
+                                <circle cx="12" cy="12" r="10" />
+                                <path
+                                    d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+                            </svg>
+                        </div>
+                        <div class="feature-name">Bilingual</div>
+                        <div class="feature-desc">Full Persian and English support with RTL</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-2)"
+                                stroke-width="2" stroke-linecap="round">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                            </svg>
+                        </div>
+                        <div class="feature-name">Custom Text</div>
+                        <div class="feature-desc">Type any text you choose</div>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--error)"
+                                stroke-width="2" stroke-linecap="round">
+                                <circle cx="12" cy="12" r="5" />
+                                <line x1="12" y1="1" x2="12" y2="3" />
+                                <line x1="12" y1="21" x2="12" y2="23" />
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                                <line x1="1" y1="12" x2="3" y2="12" />
+                                <line x1="21" y1="12" x2="23" y2="12" />
+                            </svg>
+                        </div>
+                        <div class="feature-name">Theme System</div>
+                        <div class="feature-desc">Light, dark and system-adaptive themes</div>
+                    </div>
+                </div>
+
+                <div class="about-code-card">
+                    <span class="code-punct">{</span><br>
+                    &nbsp;&nbsp;<span class="code-key">"app"</span><span class="code-punct">:</span> <span
+                        class="code-str">"DzTypingK"</span><span class="code-punct">,</span><br>
+                    &nbsp;&nbsp;<span class="code-key">"creator"</span><span class="code-punct">:</span> <span
+                        class="code-str">"Da1u03h"</span><span class="code-punct">,</span><br>
+                    &nbsp;&nbsp;<span class="code-key">"version"</span><span class="code-punct">:</span> <span
+                        class="code-str">"1.0.0"</span><span class="code-punct">,</span><br>
+                    &nbsp;&nbsp;<span class="code-key">"engine"</span><span class="code-punct">:</span> <span
+                        class="code-str">"Vanilla JS"</span><span class="code-punct">,</span><br>
+                    &nbsp;&nbsp;<span class="code-key">"design"</span><span class="code-punct">:</span> <span
+                        class="code-str">"Glassmorphism + Apple"</span><span class="code-punct">,</span><br>
+                    &nbsp;&nbsp;<span class="code-key">"storage"</span><span class="code-punct">:</span> <span
+                        class="code-str">"localStorage"</span><span class="code-punct">,</span><br>
+                    &nbsp;&nbsp;<span class="code-key">"languages"</span><span class="code-punct">: [</span><span
+                        class="code-str">"en"</span><span class="code-punct">,</span> <span
+                        class="code-str">"fa"</span><span class="code-punct">],</span><br>
+                    &nbsp;&nbsp;<span class="code-key">"license"</span><span class="code-punct">:</span> <span
+                        class="code-str">"MIT"</span><br>
+                    <span class="code-punct">}</span>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Dock -->
+        <div id="dock">
+            <div class="dock-inner">
+                <button class="dock-item active" id="dock-home" onclick="navigate('home')">
+                    <div class="dock-icon-wrap">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg>
+                    </div>
+                    Home
+                </button>
+                <button class="dock-item" id="dock-modes" onclick="navigate('modes')">
+                    <div class="dock-icon-wrap">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <polygon points="5 3 19 12 5 21 5 3" />
+                        </svg>
+                    </div>
+                    Test
+                </button>
+                <button class="dock-item" id="dock-records" onclick="navigate('records')">
+                    <div class="dock-icon-wrap">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />
+                        </svg>
+                    </div>
+                    Records
+                </button>
+                <button class="dock-item" id="dock-settings" onclick="navigate('settings')">
+                    <div class="dock-icon-wrap">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
+                    </div>
+                    Settings
+                </button>
+                <button class="dock-item" id="dock-about" onclick="navigate('about')">
+                    <div class="dock-icon-wrap">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="12" y1="16" x2="12" y2="12" />
+                            <line x1="12" y1="8" x2="12.01" y2="8" />
+                        </svg>
+                    </div>
+                    About
+                </button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // ==================== STATE ====================
+        const state = {
+            currentSection: 'home',
+            mode: 'random',
+            duration: 60,
+            difficulty: 'easy',
+            includePunct: false,
+            includeNumbers: false,
+            language: 'en',
+            theme: 'dark',
+            sound: false,
+            bgAnim: 'off',
+            reducedMotion: false,
+            defaultPunct: false,
+            defaultDur: 60,
+            testText: '',
+            testChars: [],
+            currentIndex: 0,
+            errors: 0,
+            correctChars: 0,
+            totalTyped: 0,
+            timerInterval: null,
+            timeLeft: 60,
+            timeElapsed: 0,
+            testStarted: false,
+            testDone: false,
+            records: [],
+            totalTests: 0,
+            audioCtx: null
+        };
+
+        // ==================== TEXTS ====================
+        const texts = {
+            en: {
+                easy: [
+                    "the quick brown fox jumps over the lazy dog and runs away fast",
+                    "she sells sea shells by the sea shore and the shells are very nice",
+                    "a big cat sat on a mat and looked at the small red bird in the tree",
+                    "it was a bright cold day in april and the clocks were striking thirteen",
+                    "the sun rose slowly over the mountains and painted the sky orange and gold",
+                    "he walked down the long road with a heavy bag and tired feet",
+                    "the little dog barked at the moon all night long without stopping"
+                ],
+                medium: [
+                    "technology has transformed the way we communicate interact and process information in our daily lives",
+                    "the development of artificial intelligence presents both remarkable opportunities and significant ethical challenges",
+                    "modern software engineering requires a deep understanding of algorithms data structures and system design principles",
+                    "productivity is not about doing more things but about doing the right things with focused energy",
+                    "the universe is under no obligation to make sense to you but science helps us understand it better",
+                    "reading books expands your vocabulary improves concentration and exposes you to new perspectives and ideas"
+                ],
+                hard: [
+                    "the implementation of asynchronous programming paradigms necessitates careful consideration of concurrency primitives and synchronization mechanisms",
+                    "cryptographic protocols rely on mathematical complexity to ensure confidentiality integrity and authentication of transmitted data",
+                    "microservices architecture decomposes monolithic applications into independently deployable services that communicate via well-defined interfaces",
+                    "the epistemological foundations of scientific inquiry rest upon empirical observation falsifiability and reproducibility of experimental results",
+                    "optimization algorithms traverse multidimensional parameter spaces seeking local or global minima of objective functions through gradient-based methods"
+                ],
+                expert: [
+                    "polymorphic dispatch through vtable lookup enables dynamic binding in object-oriented languages, facilitating runtime determination of method invocation targets.",
+                    "Byzantine fault tolerance requires distributed consensus algorithms capable of maintaining correctness despite arbitrary malicious or faulty participant behavior.",
+                    "the Kolmogorov complexity of a string represents the length of the shortest program that produces it, connecting algorithmic information theory to computability.",
+                    "heterogeneous distributed systems must reconcile CAP theorem constraints, prioritizing either consistency or availability under network partition scenarios.",
+                    "probabilistic data structures such as Bloom filters exploit hash collisions to achieve sublinear space complexity at the cost of controlled false-positive rates."
+                ]
+            },
+            fa: {
+                easy: [
+                    "روز خوبی است و هوا صاف است و خورشید می درخشد",
+                    "کتاب خواندن یک عادت خوب است که ذهن را تقویت می کند",
+                    "ایران کشوری با تاریخ و فرهنگ غنی است",
+                    "دانش آموزان در مدرسه درس می خوانند و یاد می گیرند",
+                    "بهار فصل شکوفه و سبزی و نشاط است",
+                    "مادر با محبت برای خانواده غذا می پزد"
+                ],
+                medium: [
+                    "فناوری اطلاعات دنیا را به هم متصل کرده و ارتباطات را بسیار ساده تر کرده است",
+                    "پیشرفت علم و دانش نیازمند تلاش مستمر و روحیه کنجکاوانه است",
+                    "ایرانیان در طول تاریخ در زمینه های علم ریاضیات شعر و هنر پیشگام بوده اند",
+                    "برنامه نویسی مهارتی است که با تمرین و صبر در طول زمان بهتر می شود",
+                    "خلاقیت و نوآوری محرک اصلی پیشرفت جوامع مدرن به شمار می روند"
+                ],
+                hard: [
+                    "توسعه نرم افزار به روش چابک نیازمند همکاری مستمر تیم و تحویل منظم محصول کارا می باشد",
+                    "هوش مصنوعی با استفاده از الگوریتم های یادگیری ماشین الگوهای پیچیده را از داده های حجیم استخراج می کند",
+                    "مهندسی سیستم های توزیع شده چالش های منحصربه فردی در حوزه همگام سازی و تحمل خطا دارد",
+                    "فلسفه علم به بررسی مبانی معرفت شناختی روش های تحقیق و اعتبارسنجی نظریه های علمی می پردازد"
+                ],
+                expert: [
+                    "پیاده سازی پروتکل های رمزنگاری نامتقارن مبتنی بر پیچیدگی محاسباتی مسائل نظریه اعداد استوار است.",
+                    "معماری میکروسرویس مستلزم طراحی دقیق رابط های برنامه نویسی و مدیریت وابستگی های بین سرویس هاست.",
+                    "ساختارهای داده احتمالاتی نظیر فیلتر بلوم با پذیرش نرخ کنترل شده مثبت کاذب فضای حافظه را بهینه می کنند.",
+                    "الگوریتم های بهینه سازی گرادیانی با طی مسیر در فضای پارامتر چندبعدی به کمینه تابع هدف می رسند."
+                ]
+            }
+        };
+
+        const punctuations = [',', '.', '!', '?', ';', ':', '-', "'", '"'];
+        const numbers = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'];
+
+        // ==================== STORAGE ====================
+        function save(key, val) {
+            try {
+                localStorage.setItem('dztyping_' + key, JSON.stringify(val));
+            } catch (e) {}
+        }
+
+        function load(key, def) {
+            try {
+                const v = localStorage.getItem('dztyping_' + key);
+                return v !== null ? JSON.parse(v) : def;
+            } catch (e) {
+                return def;
+            }
+        }
+
+        function loadAll() {
+            state.records = load('records', []);
+            state.totalTests = load('totalTests', 0);
+            state.theme = load('theme', 'dark');
+            state.language = load('language', 'en');
+            state.sound = load('sound', false);
+            state.bgAnim = load('bgAnim', 'off');
+            state.reducedMotion = load('reducedMotion', false);
+            state.defaultPunct = load('defaultPunct', false);
+            state.defaultDur = load('defaultDur', 60);
+            state.duration = state.defaultDur;
+            state.includePunct = state.defaultPunct;
+        }
+
+        // ==================== THEME ====================
+        function applyTheme(theme) {
+            state.theme = theme;
+            save('theme', theme);
+            let resolved = theme;
+            if (theme === 'system') {
+                resolved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+            }
+            document.documentElement.setAttribute('data-theme', resolved);
+            const sub = document.getElementById('theme-sub');
+            if (sub) sub.textContent = theme.charAt(0).toUpperCase() + theme.slice(1);
+        }
+
+        function setTheme(t, el) {
+            setSegActive(el);
+            applyTheme(t);
+        }
+
+        // ==================== LANGUAGE ====================
+        function applyLanguage(lang) {
+            state.language = lang;
+            save('language', lang);
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'fa' ? 'rtl' : 'ltr';
+            const sub = document.getElementById('lang-sub');
+            if (sub) sub.textContent = lang === 'fa' ? 'فارسی' : 'English';
+        }
+
+        function setLanguage(lang, el) {
+            setSegActive(el);
+            applyLanguage(lang);
+        }
+
+        // ==================== BG CANVAS ====================
+        const canvas = document.getElementById('bg-canvas');
+        const ctx2d = canvas.getContext('2d');
+        let blobs = [];
+        let animFrame;
+
+        function initBlobs() {
+            blobs = [];
+            const colors = ['108,99,255', '167,139,250', '56,189,248', '244,114,182', '52,211,153'];
+            for (let i = 0; i < 5; i++) {
+                blobs.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: 200 + Math.random() * 200,
+                    vx: (Math.random() - 0.5) * 0.4,
+                    vy: (Math.random() - 0.5) * 0.4,
+                    color: colors[i % colors.length],
+                    alpha: 0.04 + Math.random() * 0.04
+                });
+            }
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initBlobs();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        function animateBg() {
+            if (state.bgAnim === 'off') {
+                ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+                animFrame = requestAnimationFrame(animateBg);
+                return;
+            }
+            const speed = state.bgAnim === 'high' ? 1 : 0.4;
+            ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+            blobs.forEach(b => {
+                b.x += b.vx * speed;
+                b.y += b.vy * speed;
+                if (b.x < -b.r) b.x = canvas.width + b.r;
+                if (b.x > canvas.width + b.r) b.x = -b.r;
+                if (b.y < -b.r) b.y = canvas.height + b.r;
+                if (b.y > canvas.height + b.r) b.y = -b.r;
+                const a = state.bgAnim === 'high' ? b.alpha * 2 : b.alpha;
+                const g = ctx2d.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+                g.addColorStop(0, `rgba(${b.color},${a})`);
+                g.addColorStop(1, `rgba(${b.color},0)`);
+                ctx2d.fillStyle = g;
+                ctx2d.beginPath();
+                ctx2d.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+                ctx2d.fill();
+            });
+            animFrame = requestAnimationFrame(animateBg);
+        }
+
+        function setBgAnim(val, el) {
+            setSegActive(el);
+            state.bgAnim = val;
+            save('bgAnim', val);
+        }
+
+        // ==================== NAVIGATION ====================
+        const sectionMap = {
+            home: 'sec-home',
+            modes: 'sec-modes',
+            test: 'sec-test',
+            results: 'sec-results',
+            records: 'sec-records',
+            settings: 'sec-settings',
+            about: 'sec-about'
+        };
+
+        function navigate(target) {
+            if (state.testStarted && target !== 'test') {
+                if (!confirm("Your progress will be lost. Exit test?")) return;
+                resetTestState();
+            }
+            Object.values(sectionMap).forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+            document.getElementById(sectionMap[target]).classList.add('active');
+            state.currentSection = target;
+            document.querySelectorAll('.dock-item').forEach(el => el.classList.remove('active'));
+            const dockEl = document.getElementById('dock-' + target);
+            if (dockEl) dockEl.classList.add('active');
+            if (target === 'home') refreshHomeStats();
+            if (target === 'records') renderRecords();
+            if (target === 'settings') renderSettings();
+            document.getElementById('main-content').scrollTop = 0;
+        }
+
+        // ==================== HOME ====================
+        function refreshHomeStats() {
+            const bestWpm = state.records.length > 0 ? state.records[0].wpm : '--';
+            const bestAcc = state.records.length > 0 ? state.records[0].accuracy + '%' : '--';
+            document.getElementById('home-best-wpm').textContent = bestWpm;
+            document.getElementById('home-best-acc').textContent = bestAcc;
+            document.getElementById('home-tests').textContent = state.totalTests;
+        }
+
+        const typingWords = [
+            "Speed is the name of the game.",
+            "How fast can you type?",
+            "Master your keyboard.",
+            "Track your progress.",
+            "Beat your high score.",
+            "Challenge your fingers."
+        ];
+        let currentWordIndex = 0;
+        let typingCharIndex = 0;
+        let isDeleting = false;
+        let typingSpeed = 100;
+
+        function typeHero() {
+            const target = document.getElementById('hero-typing-text');
+            if (!target) return;
+            const currentText = typingWords[currentWordIndex];
+            if (isDeleting) {
+                target.textContent = currentText.substring(0, typingCharIndex - 1);
+                typingCharIndex--;
+                typingSpeed = 50;
+            } else {
+                target.textContent = currentText.substring(0, typingCharIndex + 1);
+                typingCharIndex++;
+                typingSpeed = 100;
+            }
+            if (!isDeleting && typingCharIndex === currentText.length) {
+                isDeleting = true;
+                typingSpeed = 2000;
+            } else if (isDeleting && typingCharIndex === 0) {
+                isDeleting = false;
+                currentWordIndex = (currentWordIndex + 1) % typingWords.length;
+                typingSpeed = 500;
+            }
+            setTimeout(typeHero, typingSpeed);
+        }
+
+        // ==================== MODE SELECT ====================
+        function selectMode(m) {
+            state.mode = m;
+            document.getElementById('mode-random').classList.remove('selected');
+            document.getElementById('mode-custom').classList.remove('selected');
+            document.getElementById('mode-' + m).classList.add('selected');
+            const panel = document.getElementById('custom-text-panel');
+            m === 'custom' ? panel.classList.remove('hidden') : panel.classList.add('hidden');
+        }
+
+        function setDuration(d, el) {
+            setSegActive(el);
+            state.duration = d;
+        }
+
+        function setDifficulty(diff, el) {
+            setSegActive(el);
+            state.difficulty = diff;
+        }
+
+        function togglePunct() {
+            state.includePunct = !state.includePunct;
+            document.getElementById('toggle-punct').classList.toggle('on', state.includePunct);
+        }
+
+        function toggleNumbers() {
+            state.includeNumbers = !state.includeNumbers;
+            document.getElementById('toggle-numbers').classList.toggle('on', state.includeNumbers);
+        }
+
+        function setSegActive(el) {
+            if (!el) return;
+            el.parentElement.querySelectorAll('.seg-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('active');
+        }
+
+        // ==================== TEST ENGINE ====================
+        function startTest() {
+            resetTestState();
+            let baseText = '';
+
+            if (state.mode === 'random') {
+                const list = texts[state.language][state.difficulty];
+                baseText = list[Math.floor(Math.random() * list.length)];
+                if (state.includeNumbers) {
+                    baseText = baseText.split(' ').map(w =>
+                        Math.random() < 0.2 ? w + numbers[Math.floor(Math.random() * 10)] : w
+                    ).join(' ');
+                }
+                if (state.includePunct) {
+                    baseText = baseText.split(' ').map(w =>
+                        Math.random() < 0.15 ? w + punctuations[Math.floor(Math.random() * punctuations.length)] : w
+                    ).join(' ');
+                }
+            } else {
+                baseText = document.getElementById('custom-text-input').value.trim();
+                if (baseText.length < 10) {
+                    showToast('Text too short!');
+                    return;
+                }
+            }
+
+            state.testText = baseText;
+            renderTypingDisplay();
+            state.timeLeft = state.duration;
+            document.getElementById('test-timer').textContent = state.timeLeft;
+            document.getElementById('typing-input').value = '';
+            document.getElementById('typing-input').focus();
+            navigate('test');
+        }
+
+        function renderTypingDisplay() {
+            const container = document.getElementById('typing-display');
+            container.innerHTML = '';
+            state.testChars = state.testText.split('');
+            state.testChars.forEach((c, idx) => {
+                const span = document.createElement('span');
+                span.textContent = c;
+                span.className = idx === 0 ? 'char current' : 'char pending';
+                span.id = 'char-' + idx;
+                container.appendChild(span);
+            });
+        }
+
+        function handleTypingInput(e) {
+            if (state.testDone) return;
+            if (!state.testStarted && e.target.value.length > 0) {
+                startTimer();
+                state.testStarted = true;
+            }
+            const input = e.target.value;
+            if (input.length === 0) return;
+
+            const typedChar = input.charAt(input.length - 1);
+            const targetChar = state.testChars[state.currentIndex];
+            const el = document.getElementById('char-' + state.currentIndex);
+
+            state.totalTyped++;
+            if (typedChar === targetChar) {
+                el.className = 'char correct';
+                state.correctChars++;
+                playSound(440, 0.05);
+            } else {
+                el.className = 'char wrong';
+                state.errors++;
+                playSound(150, 0.1);
+                shakeInput();
+            }
+
+            state.currentIndex++;
+            if (state.currentIndex < state.testChars.length) {
+                document.getElementById('char-' + state.currentIndex).className = 'char current';
+                scrollToCurrent();
+            }
+
+            e.target.value = '';
+            updateTestStats();
+            if (state.currentIndex === state.testChars.length) finishTest();
+        }
+
+        function handleTypingKeydown(e) {
+            if (e.key === 'Escape') navigate('modes');
+        }
+
+        function scrollToCurrent() {
+            const el = document.getElementById('char-' + state.currentIndex);
+            if (el) el.scrollIntoView({
+                block: 'nearest',
+                behavior: 'smooth'
+            });
+        }
+
+        function startTimer() {
+            state.timerInterval = setInterval(() => {
+                state.timeLeft--;
+                state.timeElapsed++;
+                document.getElementById('test-timer').textContent = state.timeLeft;
+                const progress = (state.timeElapsed / state.duration) * 100;
+                document.getElementById('test-progress').style.width = progress + '%';
+                updateTestStats();
+                if (state.timeLeft <= 0) finishTest();
+            }, 1000);
+        }
+
+        function updateTestStats() {
+            const minutes = state.timeElapsed / 60 || 0.01;
+            const wpm = Math.round((state.correctChars / 5) / minutes) || 0;
+            const acc = state.totalTyped > 0 ?
+                Math.round((state.correctChars / state.totalTyped) * 100) :
+                100;
+            document.getElementById('test-wpm').textContent = wpm;
+            document.getElementById('test-acc').textContent = acc + '%';
+            document.getElementById('test-errors').textContent = state.errors;
+        }
+
+        function finishTest() {
+            clearInterval(state.timerInterval);
+            state.testDone = true;
+            state.testStarted = false;
+            state.totalTests++;
+            save('totalTests', state.totalTests);
+
+            const minutes = state.timeElapsed / 60 || 0.01;
+            const finalWpm = Math.round((state.correctChars / 5) / minutes) || 0;
+            const finalAcc = state.totalTyped > 0 ?
+                Math.round((state.correctChars / state.totalTyped) * 100) :
+                0;
+
+            document.getElementById('res-wpm').textContent = finalWpm;
+            document.getElementById('res-acc').textContent = finalAcc + '%';
+            document.getElementById('res-errors').textContent = state.errors;
+            document.getElementById('res-chars').textContent = state.correctChars;
+            document.getElementById('res-time').textContent = state.timeElapsed + 's';
+
+            const rank = getRank(finalWpm);
+            const badge = document.getElementById('res-rank-badge');
+            badge.textContent = rank.name;
+            badge.className = 'result-rank-badge ' + rank.class;
+
+            const isNewRecord = updateRecords(finalWpm, finalAcc, state.errors);
+            document.getElementById('res-record-msg').style.display = isNewRecord ? 'block' : 'none';
+            navigate('results');
+        }
+
+        function getRank(wpm) {
+            if (wpm >= 120) return {
+                name: 'Legendary',
+                class: 'rank-legend'
+            };
+            if (wpm >= 100) return {
+                name: 'Master',
+                class: 'rank-master'
+            };
+            if (wpm >= 80) return {
+                name: 'Expert',
+                class: 'rank-expert'
+            };
+            if (wpm >= 60) return {
+                name: 'Advanced',
+                class: 'rank-advanced'
+            };
+            if (wpm >= 40) return {
+                name: 'Intermediate',
+                class: 'rank-intermediate'
+            };
+            if (wpm >= 20) return {
+                name: 'Beginner',
+                class: 'rank-beginner'
+            };
+            return {
+                name: 'Novice',
+                class: 'rank-novice'
+            };
+        }
+
+        function updateRecords(wpm, acc, err) {
+            const newRecord = {
+                wpm,
+                accuracy: acc,
+                errors: err,
+                date: new Date().toLocaleDateString(),
+                mode: state.mode,
+                lang: state.language
+            };
+            state.records.push(newRecord);
+            state.records.sort((a, b) => b.wpm - a.wpm);
+            const isTop = state.records[0].wpm === wpm;
+            state.records = state.records.slice(0, 3);
+            save('records', state.records);
+            return isTop;
+        }
+
+        function renderRecords() {
+            const container = document.getElementById('records-list');
+            container.innerHTML = '';
+            if (state.records.length === 0) {
+                container.innerHTML = `
+      <div class="no-records">
+        <div class="no-records-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+            <line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        No records yet. Take a test!
+      </div>`;
+                return;
+            }
+            state.records.forEach((r, i) => {
+                const card = document.createElement('div');
+                card.className = `record-card rank-${i + 1}`;
+                card.innerHTML = `
+      <div class="record-rank">
+        ${i === 0 ? '<span class="rank-crown">&#9733;</span> BEST RECORD' : 'RANK ' + (i + 1)}
+      </div>
+      <div class="record-wpm">${r.wpm}</div>
+      <div class="record-wpm-label">WORDS PER MINUTE</div>
+      <div class="record-details">
+        <div class="record-detail-item"><strong>ACC:</strong> ${r.accuracy}%</div>
+        <div class="record-detail-item"><strong>ERR:</strong> ${r.errors}</div>
+        <div class="record-detail-item"><strong>MODE:</strong> ${r.mode}</div>
+        <div class="record-detail-item"><strong>DATE:</strong> ${r.date}</div>
+      </div>`;
+                container.appendChild(card);
+            });
+        }
+
+        function resetTestState() {
+            clearInterval(state.timerInterval);
+            state.testStarted = false;
+            state.testDone = false;
+            state.currentIndex = 0;
+            state.errors = 0;
+            state.correctChars = 0;
+            state.totalTyped = 0;
+            state.timeElapsed = 0;
+            document.getElementById('test-progress').style.width = '0%';
+        }
+
+        function restartTest() {
+            startTest();
+        }
+
+        function shakeInput() {
+            const inp = document.getElementById('typing-input');
+            inp.classList.add('error-shake');
+            setTimeout(() => inp.classList.remove('error-shake'), 300);
+        }
+
+        // ==================== SETTINGS ====================
+        function renderSettings() {
+            document.getElementById('toggle-motion').classList.toggle('on', state.reducedMotion);
+            document.getElementById('toggle-sound').classList.toggle('on', state.sound);
+            document.getElementById('toggle-default-punct').classList.toggle('on', state.defaultPunct);
+
+            ['off', 'low', 'high'].forEach(v => {
+                document.getElementById('bg-' + v + '-btn').classList.remove('active');
+            });
+            document.getElementById('bg-' + state.bgAnim + '-btn').classList.add('active');
+            document.getElementById('default-dur-sub').textContent = state.defaultDur + ' seconds';
+        }
+
+        function toggleMotion() {
+            state.reducedMotion = !state.reducedMotion;
+            save('reducedMotion', state.reducedMotion);
+            document.getElementById('toggle-motion').classList.toggle('on', state.reducedMotion);
+        }
+
+        function toggleSound() {
+            state.sound = !state.sound;
+            save('sound', state.sound);
+            document.getElementById('toggle-sound').classList.toggle('on', state.sound);
+        }
+
+        function toggleDefaultPunct() {
+            state.defaultPunct = !state.defaultPunct;
+            save('defaultPunct', state.defaultPunct);
+            document.getElementById('toggle-default-punct').classList.toggle('on', state.defaultPunct);
+        }
+
+        function setDefaultDur(d, el) {
+            setSegActive(el);
+            state.defaultDur = d;
+            save('defaultDur', d);
+            document.getElementById('default-dur-sub').textContent = d + ' seconds';
+        }
+
+        function resetAllData() {
+            if (confirm('Permanently delete all records and settings?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // ==================== AUDIO ====================
+        function playSound(freq, dur) {
+            if (!state.sound) return;
+            try {
+                if (!state.audioCtx)
+                    state.audioCtx = new(window.AudioContext || window.webkitAudioContext)();
+                const osc = state.audioCtx.createOscillator();
+                const gain = state.audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, state.audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.1, state.audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, state.audioCtx.currentTime + dur);
+                osc.connect(gain);
+                gain.connect(state.audioCtx.destination);
+                osc.start();
+                osc.stop(state.audioCtx.currentTime + dur);
+            } catch (e) {}
+        }
+
+        // ==================== TOAST ====================
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        // ==================== INIT ====================
+        window.onload = () => {
+            loadAll();
+            applyTheme(state.theme);
+            applyLanguage(state.language);
+            resizeCanvas();
+            animateBg();
+            typeHero();
+            setTimeout(() => {
+                document.getElementById('loading-screen').classList.add('hidden');
+                document.getElementById('app').style.display = 'flex';
+            }, 2200);
+        };
+    </script>
